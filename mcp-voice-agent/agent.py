@@ -12,7 +12,7 @@ from typing import Any, Callable, List, Optional
 
 import inspect
 from dotenv import load_dotenv
-from firecrawl import FirecrawlApp, ScrapeOptions
+from firecrawl import FirecrawlApp, V1ScrapeOptions # type: ignore
 from pydantic_ai.mcp import MCPServerStdio
 
 from livekit.agents import (
@@ -129,7 +129,7 @@ async def firecrawl_search(
             lambda: firecrawl_app.crawl_url(
                 url,
                 limit=limit,
-                scrape_options=ScrapeOptions(formats=["text", "markdown"])
+                scrape_options=V1ScrapeOptions(formats=["text", "markdown"])
             )
         )
         logger.info("Firecrawl returned %d pages", len(result))
@@ -219,15 +219,11 @@ async def build_livekit_tools(server: MCPServerStdio) -> List[Callable]:
     return tools
 
 
-async def entrypoint(ctx: JobContext) -> None:
+async def entrypoint(ctx: JobContext, server: MCPServerStdio) -> None:
     """
     Main entrypoint for the LiveKit agent.
     """
     await ctx.connect()
-    server = MCPServerStdio(
-        "npx",
-        args=["-y", "@supabase/mcp-server-supabase@latest", "--access-token", SUPABASE_TOKEN],
-    )
     await server.__aenter__()
 
     try:
